@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>La Compra V2 (Prueba)</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="La Compra V2" />
+  <meta name="theme-color" content="#059669" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    #reader video { border-radius: 1rem; object-fit: cover; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-20 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm flex-shrink-0">
+        🛒
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <h1 class="font-bold text-slate-900 leading-tight">La Compra</h1>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">V2 Test</span>
+        </div>
+        <p id="syncStatus" class="text-xs text-emerald-600 font-medium truncate">● Conectando a /shopping_test...</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <button onclick="switchTab('ajustes')" title="Ajustes" class="w-9 h-9 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-700 flex items-center justify-center text-lg shadow-sm">
+        ⚙️
+      </button>
+      <button onclick="openScanner()" class="bg-emerald-600 active:bg-emerald-700 text-white px-3 py-2 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-1.5">
+        <span>📷</span> Escanear
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-md w-full mx-auto px-4 pt-4 pb-24">
+
+    <!-- TAB: LISTA -->
+    <section id="tabLista" class="space-y-4">
+      <form onsubmit="addManualItem(event)" class="flex gap-2">
+        <input id="manualInput" type="text" placeholder="Escribir artículo (ej. Leche, Aguacate)..."
+          class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button type="submit" class="bg-slate-900 active:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-semibold">
+          Añadir
+        </button>
+      </form>
+
+      <div>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+          Por comprar (<span id="pendingCount">0</span>)
+        </h2>
+        <div id="pendingList" class="space-y-2"></div>
+      </div>
+
+      <div id="doneSection" class="hidden pt-2">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            En el carrito (<span id="doneCount">0</span>)
+          </h2>
+          <button onclick="clearDone()" class="text-xs font-semibold text-rose-600 hover:underline">
+            Limpiar carrito
+          </button>
+        </div>
+        <div id="doneList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB: AJUSTES -->
+    <section id="tabAjustes" class="hidden space-y-4">
+      <button onclick="switchTab('lista')" class="text-sm font-semibold text-emerald-700 flex items-center gap-1">
+        ← Volver a la Lista
+      </button>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <h2 class="font-bold text-slate-900">🤖 Gemini Vision (Foto de productos)</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Pega tu API Key gratuita de <b>Google AI Studio</b>. Se guarda solo en este teléfono y no se sube a Firebase ni a Netlify.
+        </p>
+        <div class="flex gap-2">
+          <input id="geminiKeyInput" type="password" placeholder="AIzaSy..."
+            class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" id="toggleKeyBtn" onclick="toggleKeyVisibility()"
+            class="px-3 py-2 bg-slate-200 active:bg-slate-300 rounded-xl text-xs font-semibold text-slate-700">
+            Ver
+          </button>
+        </div>
+        <button onclick="saveGeminiKey()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-semibold">
+          Guardar API Key en este teléfono
+        </button>
+        <p id="geminiKeyStatus" class="text-xs text-slate-500"></p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <h2 class="font-bold text-slate-900">🔥 Firebase (Nodo de Prueba)</h2>
+        <p class="text-xs text-slate-600">
+          URL base de tu Realtime Database. Esta versión V2 usa exclusivamente el nodo <code>/shopping_test</code>.
+        </p>
+        <input id="fbUrlInput" type="url"
+          class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button onclick="saveFirebaseUrl()" class="w-full bg-slate-900 active:bg-slate-800 text-white py-2.5 rounded-xl text-sm font-semibold">
+          Guardar y reconectar
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-4 py-2 grid grid-cols-4 items-center z-20">
+    <button onclick="switchTab('lista')" id="navLista" class="flex flex-col items-center text-emerald-600 font-semibold text-xs gap-0.5 justify-self-center">
+      <span class="text-xl">🛒</span>
+      <span>Lista V2</span>
+    </button>
+    <button onclick="openScanner()" class="-mt-6 w-14 h-14 rounded-full bg-emerald-600 active:bg-emerald-700 text-white shadow-lg flex items-center justify-center text-2xl border-4 border-white justify-self-center">
+      📷
+    </button>
+    <div></div>
+    <div></div>
+  </nav>
+
+  <!-- Scanner Modal -->
+  <div id="scannerModal" class="hidden fixed inset-0 bg-black/80 z-40 flex flex-col items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">Escanear o Fotografiar</h3>
+        <button onclick="closeScanner()" class="text-slate-500 font-bold text-xl px-2">✕</button>
+      </div>
+
+      <div id="reader" class="w-full overflow-hidden rounded-2xl bg-slate-900 min-h-[220px]"></div>
+
+      <p id="scannerMsg" class="text-xs text-center text-slate-600 min-h-[1.25rem] break-words">
+        Apunta al código de barras o toma una foto del producto.
+      </p>
+
+      <!-- Botón de Gemini Vision -->
+      <div class="pt-1 flex flex-col gap-2">
+        <label class="w-full bg-indigo-600 active:bg-indigo-700 text-white py-3 rounded-xl text-sm font-semibold text-center cursor-pointer shadow-sm">
+          ✨ Tomar foto del producto (IA)
+          <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)" />
+        </label>
+        <button onclick="closeScanner()" class="w-full bg-slate-100 text-slate-700 py-2.5 rounded-xl text-sm font-semibold">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_FB_URL = "https://la-compra-5d4bb-default-rtdb.firebaseio.com";
+    let fbUrl = localStorage.getItem("lc_fb_url") || DEFAULT_FB_URL;
+    let items = {};
+    let html5QrCode = null;
+    let isScanning = false;
+    let pollTimer = null;
+
+    // Inicialización
+    document.getElementById("fbUrlInput").value = fbUrl;
+    const savedKey = localStorage.getItem("lc_gemini_key") || "";
+    document.getElementById("geminiKeyInput").value = savedKey;
+    updateGeminiKeyStatus();
+    loadItems();
+    pollTimer = setInterval(loadItems, 4000);
+
+    function toggleKeyVisibility() {
+      const input = document.getElementById("geminiKeyInput");
+      const btn = document.getElementById("toggleKeyBtn");
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "Ocultar" : "Ver";
+    }
+
+    function updateGeminiKeyStatus() {
+      const k = localStorage.getItem("lc_gemini_key");
+      const el = document.getElementById("geminiKeyStatus");
+      if (k) {
+        el.textContent = "✅ API Key guardada en este dispositivo.";
+        el.className = "text-xs text-emerald-600 font-medium";
+      } else {
+        el.textContent = "⚠️ Aún no has configurado tu API Key de Gemini.";
+        el.className = "text-xs text-amber-600 font-medium";
+      }
+    }
+
+    function saveGeminiKey() {
+      const k = document.getElementById("geminiKeyInput").value.trim();
+      if (!k) {
+        localStorage.removeItem("lc_gemini_key");
+      } else {
+        localStorage.setItem("lc_gemini_key", k);
+      }
+      updateGeminiKeyStatus();
+    }
+
+    function saveFirebaseUrl() {
+      const u = document.getElementById("fbUrlInput").value.trim().replace(/\/+$/, "");
+      if (!u) return;
+      fbUrl = u;
+      localStorage.setItem("lc_fb_url", u);
+      loadItems();
+      alert("URL actualizada. Conectando a /shopping_test");
+    }
+
+    function switchTab(tab) {
+      const isLista = tab === "lista";
+      document.getElementById("tabLista").classList.toggle("hidden", !isLista);
+      document.getElementById("tabAjustes").classList.toggle("hidden", isLista);
+      document.getElementById("navLista").className = `flex flex-col items-center font-semibold text-xs gap-0.5 ${isLista ? "text-emerald-600" : "text-slate-400"}`;
+      const navAjustes = document.getElementById("navAjustes");
+      if (navAjustes) {
+        navAjustes.className = `flex flex-col items-center font-semibold text-xs gap-0.5 ${!isLista ? "text-emerald-600" : "text-slate-400"}`;
+      }
+      window.scrollTo(0, 0);
+    }
+
+    async function loadItems() {
+      try {
+        const res = await fetch(`${fbUrl}/shopping_test.json`);
+        if (!res.ok) throw new Error("Error de red");
+        items = (await res.json()) || {};
+        document.getElementById("syncStatus").textContent = "● Sincronizado (/shopping_test)";
+        document.getElementById("syncStatus").className = "text-xs text-emerald-600 font-medium truncate";
+        renderList();
+      } catch (e) {
+        document.getElementById("syncStatus").textContent = "● Sin conexión a Firebase";
+        document.getElementById("syncStatus").className = "text-xs text-rose-500 font-medium truncate";
+      }
+    }
+
+    function renderList() {
+      const entries = Object.entries(items);
+      const pending = entries.filter(([, v]) => !v.done);
+      const done = entries.filter(([, v]) => v.done);
+
+      document.getElementById("pendingCount").textContent = pending.length;
+      document.getElementById("doneCount").textContent = done.length;
+
+      const pendingEl = document.getElementById("pendingList");
+      if (pending.length === 0) {
+        pendingEl.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-500">Tu lista de prueba está vacía.<br/>Escanea un código o usa <b>Tomar foto (IA)</b>.</div>`;
+      } else {
+        pendingEl.innerHTML = pending.map(([id, item]) => rowTemplate(id, item, false)).join("");
+      }
+
+      const doneSection = document.getElementById("doneSection");
+      doneSection.classList.toggle("hidden", done.length === 0);
+      document.getElementById("doneList").innerHTML = done.map(([id, item]) => rowTemplate(id, item, true)).join("");
+    }
+
+    function rowTemplate(id, item, isDone) {
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center gap-3 shadow-sm ${isDone ? "opacity-60" : ""}">
+          <button onclick="toggleDone('${id}', ${!isDone})"
+            class="w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${isDone ? "bg-emerald-600 border-emerald-600 text-white" : "border-slate-300"}">
+            ${isDone ? "✓" : ""}
+          </button>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-slate-900 truncate ${isDone ? "line-through" : ""}">${escapeHtml(item.name)}</p>
+            ${item.source ? `<p class="text-[11px] text-slate-400">${escapeHtml(item.source)}</p>` : ""}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeQty('${id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">−</button>
+            <span class="w-5 text-center text-sm font-bold">${item.qty || 1}</span>
+            <button onclick="changeQty('${id}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">+</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function addItemByName(name, barcode = null, source = "Manual") {
+      const cleanName = name.trim();
+      if (!cleanName) return;
+
+      const existing = Object.entries(items).find(([, v]) =>
+        (barcode && v.barcode === barcode) || v.name.toLowerCase() === cleanName.toLowerCase()
+      );
+
+      if (existing) {
+        const [id, item] = existing;
+        const newQty = (item.qty || 1) + 1;
+        await fetch(`${fbUrl}/shopping_test/${id}.json`, {
+          method: "PATCH",
+          body: JSON.stringify({ qty: newQty, done: false })
+        });
+      } else {
+        await fetch(`${fbUrl}/shopping_test.json`, {
+          method: "POST",
+          body: JSON.stringify({
+            name: cleanName,
+            qty: 1,
+            done: false,
+            barcode: barcode || null,
+            source,
+            ts: Date.now()
+          })
+        });
+      }
+      await loadItems();
+    }
+
+    async function addManualItem(e) {
+      e.preventDefault();
+      const input = document.getElementById("manualInput");
+      if (!input.value.trim()) return;
+      await addItemByName(input.value, null, "Manual");
+      input.value = "";
+    }
+
+    async function toggleDone(id, done) {
+      await fetch(`${fbUrl}/shopping_test/${id}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ done })
+      });
+      await loadItems();
+    }
+
+    async function changeQty(id, delta) {
+      const item = items[id];
+      if (!item) return;
+      const newQty = (item.qty || 1) + delta;
+      if (newQty <= 0) {
+        await fetch(`${fbUrl}/shopping_test/${id}.json`, { method: "DELETE" });
+      } else {
+        await fetch(`${fbUrl}/shopping_test/${id}.json`, {
+          method: "PATCH",
+          body: JSON.stringify({ qty: newQty })
+        });
+      }
+      await loadItems();
+    }
+
+    async function clearDone() {
+      const doneEntries = Object.entries(items).filter(([, v]) => v.done);
+      for (const [id] of doneEntries) {
+        await fetch(`${fbUrl}/shopping_test/${id}.json`, { method: "DELETE" });
+      }
+      await loadItems();
+    }
+
+    // Escáner de código de barras
+    function openScanner() {
+      document.getElementById("scannerModal").classList.remove("hidden");
+      document.getElementById("scannerMsg").textContent = "Apunta al código de barras o toma una foto del producto.";
+      document.getElementById("scannerMsg").className = "text-xs text-center text-slate-600 min-h-[1.25rem] break-words";
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 140 } },
+        onBarcodeScanned
+      ).then(() => { isScanning = true; }).catch(() => {
+        document.getElementById("scannerMsg").textContent = "Cámara no disponible para barras. Usa 'Tomar foto (IA)'.";
+      });
+    }
+
+    function closeScanner() {
+      document.getElementById("scannerModal").classList.add("hidden");
+      if (html5QrCode && isScanning) {
+        html5QrCode.stop().then(() => { isScanning = false; }).catch(() => {});
+      }
+    }
+
+    async function checkDuplicateWithGemini(candidateName) {
+      const apiKey = (localStorage.getItem("lc_gemini_key") || "").trim();
+      const currentList = Object.values(items).map(v => v.name);
+      if (!apiKey || currentList.length === 0) return null;
+
+      try {
+        const listText = currentList.map(n => `- ${n}`).join("\n");
+        const promptText = `Compara este producto escaneado: "${candidateName}"
+con mi lista actual de compras:
+${listText}
+
+Si es el mismo producto (aunque esté en otro idioma, con/sin marca o descrito distinto) que UNO de los artículos de la lista, responde EXACTAMENTE con este formato:
+EXISTE|nombre exacto de la lista
+
+Si NO está en la lista, responde EXACTAMENTE: NO`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }]
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+        if (text.startsWith("EXISTE|")) {
+          return text.replace("EXISTE|", "").trim();
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function handleScannedProduct(pName, code, source) {
+      const matchedName = await checkDuplicateWithGemini(pName);
+      if (matchedName) {
+        const confirmAdd = confirm(`Este producto ya está en tu lista como "${matchedName}". ¿Quieres sumar +1 a la cantidad?`);
+        if (confirmAdd) {
+          await addItemByName(matchedName, code, source);
+        }
+        return;
+      }
+      await addItemByName(pName, code, source);
+    }
+
+    async function onBarcodeScanned(code) {
+      closeScanner();
+      const catRes = await fetch(`${fbUrl}/catalog/${code}.json`);
+      const catName = await catRes.json();
+      if (catName) {
+        await handleScannedProduct(catName, code, "Catálogo");
+        return;
+      }
+      try {
+        const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${code}.json`);
+        const data = await res.json();
+        if (data.status === 1 && data.product?.product_name) {
+          const pName = data.product.product_name;
+          await fetch(`${fbUrl}/catalog/${code}.json`, { method: "PUT", body: JSON.stringify(pName) });
+          await handleScannedProduct(pName, code, "Código de barras");
+          return;
+        }
+      } catch (e) {}
+      const manual = prompt(`Código ${code} no encontrado. ¿Qué producto es?`);
+      if (manual && manual.trim()) {
+        await fetch(`${fbUrl}/catalog/${code}.json`, { method: "PUT", body: JSON.stringify(manual.trim()) });
+        await handleScannedProduct(manual.trim(), code, "Manual");
+      }
+    }
+
+    // Comprime la imagen para evitar errores de tamaño en iPhone
+    function compressImageToBase64(file, maxSize = 1024, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxSize || height > maxSize) {
+            if (width > height) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve(dataUrl.split(",")[1]);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("No se pudo procesar la foto."));
+        };
+        img.src = url;
+      });
+    }
+
+    // Reconocimiento por foto con Gemini Vision
+    async function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const apiKey = (localStorage.getItem("lc_gemini_key") || "").trim();
+      if (!apiKey) {
+        alert("Primero pega tu API Key gratuita de Gemini en la pestaña Ajustes.");
+        closeScanner();
+        switchTab("ajustes");
+        return;
+      }
+
+      const msgEl = document.getElementById("scannerMsg");
+      msgEl.className = "text-xs text-center text-indigo-600 font-medium min-h-[1.25rem] break-words";
+      msgEl.textContent = "⏳ Analizando foto con Gemini Vision...";
+
+      try {
+        const base64 = await compressImageToBase64(file);
+        const currentList = Object.entries(items).map(([id, v]) => ({ id, name: v.name }));
+        const listText = currentList.length > 0
+          ? currentList.map(i => `- ${i.name}`).join("\n")
+          : "(lista vacía)";
+
+        const promptText = `Identifica qué producto de supermercado o alimento aparece en esta foto.
+Además, compara con mi lista actual de compras:
+${listText}
+
+Si el producto de la foto es el mismo (aunque esté en otro idioma, con/sin marca o descrito distinto) que UNO de los artículos de la lista, responde EXACTAMENTE con este formato:
+EXISTE|nombre exacto de la lista
+
+Si NO está en la lista, responde ÚNICAMENTE con el nombre corto del producto en español (ej. 'Galletas Ritz', 'Leche entera', 'Manzana roja'), sin punto final ni explicaciones.`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inline_data: { mime_type: "image/jpeg", data: base64 } }
+              ]
+            }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `Error HTTP ${res.status}`);
+        }
+        const detected = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (!detected) throw new Error("Gemini no pudo identificar el producto en la foto.");
+
+        closeScanner();
+        if (detected.startsWith("EXISTE|")) {
+          const matchedName = detected.replace("EXISTE|", "").trim();
+          const confirmAdd = confirm(`Este producto ya está en tu lista como "${matchedName}". ¿Quieres sumar +1 a la cantidad?`);
+          if (confirmAdd) {
+            await addItemByName(matchedName, null, "✨ Gemini Vision");
+          }
+        } else {
+          const confirmed = prompt("Gemini detectó este producto (puedes editarlo si quieres):", detected);
+          if (confirmed && confirmed.trim()) {
+            await addItemByName(confirmed.trim(), null, "✨ Gemini Vision");
+          }
+        }
+      } catch (err) {
+        msgEl.className = "text-xs text-center text-rose-600 font-medium min-h-[1.25rem] break-words";
+        msgEl.textContent = "❌ " + (err.message || "Error desconocido al analizar la foto.");
+      } finally {
+        event.target.value = "";
+      }
+    }
+  </script>
+</body>
+</html>
