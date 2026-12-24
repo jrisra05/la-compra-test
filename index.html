@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>La Compra V2.5</title>
+  <title>La Compra V2.6</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="La Compra V2" />
@@ -26,7 +26,7 @@
       <div class="min-w-0">
         <div class="flex items-center gap-1.5">
           <h1 class="font-bold text-slate-900 leading-tight">La Compra</h1>
-          <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">V2.5</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">V2.6</span>
         </div>
         <p id="syncStatus" class="text-xs text-emerald-600 font-medium truncate">● Conectando a /shopping_test...</p>
       </div>
@@ -137,7 +137,7 @@
   <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-6 py-2 grid grid-cols-3 items-center z-20">
     <button onclick="switchTab('lista')" id="navLista" class="flex flex-col items-center text-emerald-600 font-semibold text-xs gap-1 justify-self-start">
       <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-      <span>Lista V2.5</span>
+      <span>Lista V2.6</span>
     </button>
     <button onclick="openScanner()" title="Escanear" class="-mt-6 w-14 h-14 rounded-full bg-emerald-600 active:bg-emerald-700 text-white shadow-lg flex items-center justify-center border-4 border-white justify-self-center">
       <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></svg>
@@ -372,6 +372,12 @@
             <p class="text-sm font-semibold text-slate-900 truncate ${isDone ? "line-through" : ""}">${escapeHtml(item.name)}</p>
             ${item.source ? `<p class="text-[11px] text-slate-400">${escapeHtml(item.source)}</p>` : ""}
           </div>
+          ${!isDone ? `<a href="https://www.walmart.com/search?q=${encodeURIComponent(item.name)}"
+             target="_blank" rel="noopener noreferrer"
+             title="Buscar en Walmart"
+             class="w-7 h-7 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 font-bold text-xs flex items-center justify-center flex-shrink-0">
+            W
+          </a>` : ""}
           <div class="flex items-center gap-1.5">
             <button onclick="changeQty('${id}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">−</button>
             <span class="w-5 text-center text-sm font-bold">${item.qty || 1}</span>
