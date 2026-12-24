@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>La Compra V2.7.1</title>
+  <title>La Compra V2.8</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="La Compra V2" />
@@ -26,7 +26,7 @@
       <div class="min-w-0">
         <div class="flex items-center gap-1.5">
           <h1 class="font-bold text-slate-900 leading-tight">La Compra</h1>
-          <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">V2.7.1</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">V2.8</span>
         </div>
         <p id="syncStatus" class="text-xs text-emerald-600 font-medium truncate">● Conectando a /shopping_test...</p>
       </div>
@@ -140,18 +140,26 @@
   </main>
 
   <!-- Bottom Nav -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-6 py-2 grid grid-cols-3 items-center z-20">
-    <button onclick="switchTab('lista')" id="navLista" class="flex flex-col items-center text-emerald-600 font-semibold text-xs gap-1 justify-self-start">
-      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-      <span>Lista V2.7.1</span>
-    </button>
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-5 py-2 grid grid-cols-[1fr_auto_1fr] items-center z-20">
+    <div class="flex items-center justify-start">
+      <button onclick="switchTab('lista')" id="navLista" class="flex flex-col items-center text-emerald-600 font-semibold text-xs gap-1">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span>Lista V2.8</span>
+      </button>
+    </div>
     <button onclick="openScanner()" title="Escanear" class="-mt-6 w-14 h-14 rounded-full bg-emerald-600 active:bg-emerald-700 text-white shadow-lg flex items-center justify-center border-4 border-white justify-self-center">
       <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></svg>
     </button>
-    <button onclick="openRecipeModal()" id="navReceta" class="flex flex-col items-center text-slate-500 active:text-emerald-600 font-semibold text-xs gap-1 justify-self-end">
-      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
-      <span>Receta</span>
-    </button>
+    <div class="flex items-center justify-end gap-5">
+      <button onclick="openRecipeModal()" id="navReceta" class="flex flex-col items-center text-slate-500 active:text-emerald-600 font-semibold text-xs gap-1">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+        <span>Receta</span>
+      </button>
+      <button onclick="openReceiptModal()" id="navRecibo" class="flex flex-col items-center text-slate-500 active:text-emerald-600 font-semibold text-xs gap-1">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+        <span>Recibo</span>
+      </button>
+    </div>
   </nav>
 
   <!-- Scanner Modal -->
@@ -216,6 +224,57 @@
       </div>
 
       <button id="recipeCancelBtn" onclick="closeRecipeModal()" class="w-full bg-slate-100 text-slate-700 py-2.5 rounded-xl text-sm font-semibold flex-shrink-0">
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+
+  <!-- Receipt Modal (V2.8) -->
+  <div id="receiptModal" class="hidden fixed inset-0 bg-black/80 z-40 flex flex-col items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between flex-shrink-0">
+        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+          <span class="text-emerald-600"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg></span>
+          Escanear Recibo
+        </h3>
+        <button onclick="closeReceiptModal()" class="text-slate-500 font-bold text-xl px-2">✕</button>
+      </div>
+
+      <p id="receiptMsg" class="text-xs text-slate-600 leading-relaxed flex-shrink-0">
+        Toma una foto de tu recibo de compra o súbela desde tus fotos. La IA identificará qué artículos de tu lista ya compraste para que los marques o elimines.
+      </p>
+
+      <div id="receiptUploadBtns" class="flex flex-col gap-2 flex-shrink-0">
+        <label class="w-full bg-emerald-600 active:bg-emerald-700 text-white py-3 rounded-xl text-sm font-semibold text-center cursor-pointer shadow-sm">
+          Subir o tomar foto del recibo
+          <input id="receiptPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleReceiptPhoto(event)" />
+        </label>
+      </div>
+
+      <div id="receiptReviewSection" class="hidden flex-1 overflow-y-auto space-y-2 pr-1">
+        <div id="receiptMatchesList" class="space-y-2"></div>
+        <div id="receiptExtrasBox" class="hidden pt-2 border-t border-slate-100">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Otros artículos en el recibo</p>
+          <ul id="receiptExtrasList" class="text-xs text-slate-500 space-y-1 pl-1"></ul>
+        </div>
+      </div>
+
+      <div id="receiptActionBtns" class="hidden flex flex-col gap-2 pt-2 border-t border-slate-100 flex-shrink-0">
+        <div class="flex gap-2">
+          <button onclick="applyReceiptAction('done')" class="flex-1 bg-emerald-600 active:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-semibold shadow-sm">
+            Marcar en carrito
+          </button>
+          <button onclick="applyReceiptAction('delete')" class="flex-1 bg-rose-600 active:bg-rose-700 text-white py-2.5 rounded-xl text-xs font-semibold shadow-sm">
+            Eliminar de lista
+          </button>
+        </div>
+        <button onclick="resetReceiptModal()" class="w-full bg-slate-100 text-slate-700 py-2 rounded-xl text-xs font-semibold">
+          Otra foto
+        </button>
+      </div>
+
+      <button id="receiptCancelBtn" onclick="closeReceiptModal()" class="w-full bg-slate-100 text-slate-700 py-2.5 rounded-xl text-sm font-semibold flex-shrink-0">
         Cancelar
       </button>
     </div>
@@ -918,6 +977,213 @@ Responde ÚNICAMENTE con un JSON válido (sin texto adicional ni bloques markdow
       }
 
       closeRecipeModal();
+    }
+
+
+    // ==============================
+    // FUNCIONALIDAD: RECIBOS (V2.8)
+    // ==============================
+    let pendingReceiptMatches = [];
+
+    function openReceiptModal() {
+      const apiKey = (localStorage.getItem("lc_gemini_key") || "").trim();
+      if (!apiKey) {
+        alert("Primero pega tu API Key gratuita de Gemini en la pestaña Ajustes.");
+        switchTab("ajustes");
+        return;
+      }
+      resetReceiptModal();
+      document.getElementById("receiptModal").classList.remove("hidden");
+    }
+
+    function closeReceiptModal() {
+      document.getElementById("receiptModal").classList.add("hidden");
+    }
+
+    function resetReceiptModal() {
+      pendingReceiptMatches = [];
+      const msgEl = document.getElementById("receiptMsg");
+      msgEl.className = "text-xs text-slate-600 leading-relaxed flex-shrink-0";
+      msgEl.textContent = "Toma una foto de tu recibo de compra o súbela desde tus fotos. La IA identificará qué artículos de tu lista ya compraste para que los marques o elimines.";
+      document.getElementById("receiptUploadBtns").classList.remove("hidden");
+      document.getElementById("receiptReviewSection").classList.add("hidden");
+      document.getElementById("receiptActionBtns").classList.add("hidden");
+      document.getElementById("receiptCancelBtn").classList.remove("hidden");
+      document.getElementById("receiptMatchesList").innerHTML = "";
+      document.getElementById("receiptExtrasBox").classList.add("hidden");
+      document.getElementById("receiptExtrasList").innerHTML = "";
+    }
+
+    async function handleReceiptPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const apiKey = (localStorage.getItem("lc_gemini_key") || "").trim();
+      if (!apiKey) {
+        alert("Primero pega tu API Key gratuita de Gemini en la pestaña Ajustes.");
+        closeReceiptModal();
+        switchTab("ajustes");
+        return;
+      }
+
+      const pendingEntries = Object.entries(items).filter(([, v]) => !v.done);
+      if (pendingEntries.length === 0) {
+        alert("Tu lista de compras pendientes está vacía. No hay nada que comparar con el recibo.");
+        closeReceiptModal();
+        return;
+      }
+
+      const msgEl = document.getElementById("receiptMsg");
+      msgEl.className = "text-xs text-indigo-600 font-medium leading-relaxed flex-shrink-0";
+      msgEl.textContent = "⏳ Leyendo recibo y comparando con tu lista...";
+      document.getElementById("receiptUploadBtns").classList.add("hidden");
+
+      try {
+        const base64 = await compressImageToBase64(file, 1600, 0.85);
+        const listText = pendingEntries.map(([id, v]) => `- [${id}] ${v.name}`).join("\n");
+
+        const promptText = `Analiza este recibo de compra de supermercado.
+Compara los artículos que aparecen en el recibo con mi lista de artículos PENDIENTES:
+${listText}
+
+Reglas IMPORTANTES:
+1. Los recibos suelen tener abreviaturas o estar en inglés (ej. "HERSHEY'S MILK CHOCOLATE XL" coincide con "Hershey bar", "JET PUFFED MARSHMALLOW" coincide con "Marshmallows", "BAKING C" coincide con "Chocolate chips").
+2. En "matched", incluye SOLO los artículos de mi lista que SÍ fueron comprados en este recibo, usando el "id" exacto entre corchetes y el "listName" exacto de mi lista.
+3. En "extras", incluye los demás productos del recibo que NO están en mi lista (ignora impuestos, subtotales, totales o información de pago).
+
+Responde ÚNICAMENTE con un JSON válido (sin texto adicional ni bloques markdown), con esta estructura exacta:
+{
+  "matched": [
+    { "id": "id_exacto", "listName": "Nombre en mi lista", "receiptItem": "TEXTO DEL RECIBO", "price": "3.49" }
+  ],
+  "extras": [
+    { "receiptItem": "TEXTO DEL RECIBO", "price": "4.79" }
+  ]
+}`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inline_data: { mime_type: "image/jpeg", data: base64 } }
+              ]
+            }]
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `Error HTTP ${res.status}`);
+        }
+
+        let rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+        rawText = rawText.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/, "").trim();
+
+        const parsed = JSON.parse(rawText);
+        const matched = Array.isArray(parsed.matched) ? parsed.matched : [];
+        const extras = Array.isArray(parsed.extras) ? parsed.extras : [];
+
+        pendingReceiptMatches = matched
+          .filter(m => m.id && items[m.id])
+          .map((m, idx) => ({
+            idx,
+            id: m.id,
+            listName: items[m.id].name,
+            receiptItem: String(m.receiptItem || "").trim(),
+            price: String(m.price || "").trim(),
+            checked: true
+          }));
+
+        renderReceiptReview(extras);
+      } catch (err) {
+        msgEl.className = "text-xs text-rose-600 font-medium leading-relaxed flex-shrink-0";
+        msgEl.textContent = "❌ " + (err.message || "Error al analizar el recibo.");
+        document.getElementById("receiptUploadBtns").classList.remove("hidden");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function renderReceiptReview(extras) {
+      const msgEl = document.getElementById("receiptMsg");
+      const listEl = document.getElementById("receiptMatchesList");
+
+      if (pendingReceiptMatches.length === 0) {
+        msgEl.className = "text-xs text-amber-700 font-medium leading-relaxed flex-shrink-0";
+        msgEl.textContent = "No se encontraron coincidencias entre el recibo y tus artículos pendientes.";
+        listEl.innerHTML = "";
+        document.getElementById("receiptActionBtns").classList.add("hidden");
+        document.getElementById("receiptUploadBtns").classList.remove("hidden");
+        document.getElementById("receiptCancelBtn").classList.remove("hidden");
+      } else {
+        msgEl.className = "text-xs text-slate-600 leading-relaxed flex-shrink-0";
+        msgEl.textContent = `Se encontraron ${pendingReceiptMatches.length} artículos de tu lista en el recibo. Selecciona los que quieras actualizar:`;
+        listEl.innerHTML = pendingReceiptMatches.map(item => `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border bg-emerald-50 border-emerald-200 cursor-pointer">
+            <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleReceiptItem(${item.idx}, this.checked)"
+              class="mt-0.5 w-4 h-4 accent-emerald-600 rounded" />
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-slate-900 leading-tight">${escapeHtml(item.listName)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">Recibo: ${escapeHtml(item.receiptItem)}${item.price ? ` · $${escapeHtml(item.price)}` : ""}</p>
+            </div>
+          </label>
+        `).join("");
+        document.getElementById("receiptActionBtns").classList.remove("hidden");
+        document.getElementById("receiptCancelBtn").classList.add("hidden");
+      }
+
+      const extrasBox = document.getElementById("receiptExtrasBox");
+      const extrasList = document.getElementById("receiptExtrasList");
+      if (extras.length > 0) {
+        extrasList.innerHTML = extras.map(e =>
+          `<li>• ${escapeHtml(String(e.receiptItem || ""))}${e.price ? ` <span class="text-slate-400">($${escapeHtml(String(e.price))})</span>` : ""}</li>`
+        ).join("");
+        extrasBox.classList.remove("hidden");
+      } else {
+        extrasBox.classList.add("hidden");
+      }
+
+      document.getElementById("receiptReviewSection").classList.remove("hidden");
+    }
+
+    function toggleReceiptItem(idx, checked) {
+      const target = pendingReceiptMatches.find(i => i.idx === idx);
+      if (target) target.checked = checked;
+    }
+
+    async function applyReceiptAction(mode) {
+      const selected = pendingReceiptMatches.filter(i => i.checked);
+      if (selected.length === 0) {
+        closeReceiptModal();
+        return;
+      }
+      if (!getListNode()) {
+        alert("Primero configura tu código secreto en Ajustes.");
+        closeReceiptModal();
+        switchTab("ajustes");
+        return;
+      }
+
+      const msgEl = document.getElementById("receiptMsg");
+      msgEl.className = "text-xs text-emerald-600 font-medium leading-relaxed flex-shrink-0";
+      msgEl.textContent = mode === "delete"
+        ? `⏳ Eliminando ${selected.length} artículos de tu lista...`
+        : `⏳ Marcando ${selected.length} artículos en el carrito...`;
+
+      for (const item of selected) {
+        if (mode === "delete") {
+          await fetch(`${fbUrl}/${getListNode()}/${item.id}.json`, { method: "DELETE" });
+        } else {
+          await fetch(`${fbUrl}/${getListNode()}/${item.id}.json`, {
+            method: "PATCH",
+            body: JSON.stringify({ done: true })
+          });
+        }
+      }
+      await loadItems();
+      closeReceiptModal();
     }
 
   </script>
