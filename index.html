@@ -502,7 +502,11 @@ Si NO está en la lista, responde EXACTAMENTE: NO`;
         const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${code}.json`);
         const data = await res.json();
         if (data.status === 1 && data.product?.product_name) {
-          const pName = data.product.product_name;
+          const brand = (data.product.brands || "").split(",")[0].trim();
+          const rawName = data.product.product_name.trim();
+          const pName = brand && !rawName.toLowerCase().includes(brand.toLowerCase())
+            ? `${brand} - ${rawName}`
+            : rawName;
           await fetch(`${fbUrl}/catalog/${code}.json`, { method: "PUT", body: JSON.stringify(pName) });
           await handleScannedProduct(pName, code, "Código de barras");
           return;
@@ -578,7 +582,7 @@ ${listText}
 Si el producto de la foto es el mismo (aunque esté en otro idioma, con/sin marca o descrito distinto) que UNO de los artículos de la lista, responde EXACTAMENTE con este formato:
 EXISTE|nombre exacto de la lista
 
-Si NO está en la lista, responde ÚNICAMENTE con el nombre corto del producto en español (ej. 'Galletas Ritz', 'Leche entera', 'Manzana roja'), sin punto final ni explicaciones.`;
+Si NO está en la lista, responde ÚNICAMENTE en español con el formato "Marca - Descripción corta del producto" (ej. 'Elmer's - Pegamento Escolar', 'Kraft - Queso Parmesano', 'Ritz - Galletas'). Si el producto no tiene una marca visible (como una fruta), responde solo con la descripción (ej. 'Manzana roja'). Sin punto final ni explicaciones.`;
 
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: "POST",
