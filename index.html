@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>La Compra V2.8.4</title>
+  <title>La Compra V2.8.6</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="La Compra V2" />
@@ -47,7 +47,7 @@
       <div class="min-w-0">
         <div class="flex items-center gap-1.5">
           <h1 class="font-bold text-slate-900 leading-tight">La Compra</h1>
-          <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">V2.8.4</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">V2.8.6</span>
         </div>
         <p id="syncStatus" class="text-xs text-emerald-600 font-medium truncate">● Conectando a /shopping_test...</p>
       </div>
@@ -141,8 +141,11 @@
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
         <h2 class="font-bold text-slate-900">🤖 Gemini Vision</h2>
         <p class="text-xs text-slate-600 leading-relaxed">
-          Pega tu API Key gratuita de <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 underline">Google AI Studio</a>. Se guarda solo en este teléfono y no se sube a Firebase ni a Netlify.
+          Pega tu API Key gratuita de Google AI Studio. Se guarda solo en este teléfono y no se sube a Firebase ni a Netlify.
         </p>
+        <button type="button" onclick="openApiKeyTutorial()" class="w-full bg-emerald-50 border border-emerald-200 text-emerald-700 py-2 rounded-xl text-xs font-semibold active:bg-emerald-100">
+          ¿Cómo crear mi API Key? (Ver tutorial)
+        </button>
         <div class="flex gap-2">
           <input id="geminiKeyInput" type="password" placeholder="AIzaSy..."
             class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -158,17 +161,13 @@
       </div>
 
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-        <h2 class="font-bold text-slate-900">🔒 Código secreto / Carpeta en Firebase</h2>
+        <h2 class="font-bold text-slate-900">📁 Carpeta en Firebase</h2>
         <p class="text-xs text-slate-600 leading-relaxed">
-          Solo quien escriba este mismo código verá y editará la lista. Déjalo guardado una sola vez en tu teléfono y en el de tu esposa.
+          Nombre visible de tu lista en Firebase. Quien use este mismo nombre verá y editará la lista; si compartes con otra persona, que use otro nombre.
         </p>
         <div class="flex gap-2">
-          <input id="secretCodeInput" type="password" placeholder="Ej. familia-rivera-9821"
+          <input id="secretCodeInput" type="text" placeholder="Ej. familia-rivera-9821"
             class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <button type="button" id="toggleCodeBtn" onclick="toggleCodeVisibility()"
-            class="px-3 py-2 bg-slate-200 active:bg-slate-300 rounded-xl text-xs font-semibold text-slate-700">
-            Ver
-          </button>
         </div>
         <button onclick="saveFirebaseConfig()" class="w-full bg-emerald-600 active:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-semibold">
           Guardar código y conectar
@@ -326,6 +325,56 @@
     </div>
   </div>
 
+
+  <!-- API Key Tutorial Modal (V2.8.5) -->
+  <div id="apiKeyTutorialModal" class="hidden fixed inset-0 bg-black/80 z-50 flex flex-col items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between flex-shrink-0">
+        <h3 class="font-bold text-slate-900">Tutorial: Crear API Key</h3>
+        <button onclick="closeApiKeyTutorial()" class="text-slate-500 font-bold text-xl px-2">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-3 pr-1 text-xs text-slate-700 leading-relaxed">
+        <p class="text-slate-600">
+          Sigue estos pasos para sacar tu propia API Key gratuita en <b>Google AI Studio</b> (toma menos de 1 minuto):
+        </p>
+
+        <ol class="space-y-2.5 list-decimal list-inside">
+          <li class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+            <b>Abre Google AI Studio</b> e inicia sesión con tu cuenta de Google.
+            <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer"
+              class="mt-2 block w-full text-center bg-emerald-600 active:bg-emerald-700 text-white py-2 rounded-lg font-semibold">
+              Ir a Google AI Studio →
+            </a>
+          </li>
+          <li class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+            Pulsa el botón <b>«Crear clave de API»</b> (<i>Create API key</i>).
+          </li>
+          <li class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+            En <b>«Asigna un nombre a la clave»</b>, escribe por ejemplo <code>La Compra</code> (o deja el nombre sugerido).
+          </li>
+          <li class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+            En <b>«Elige un proyecto importado»</b>, selecciona un proyecto existente (como <i>Default Gemini Project</i>) o pulsa <b>«+ Crear proyecto»</b> para crear uno nuevo.
+          </li>
+          <li class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+            Pulsa <b>Crear clave</b> y luego copia el código que empieza por <code>AIzaSy...</code>.
+          </li>
+          <li class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700">
+            <b>Vuelve aquí a La Compra</b>, pega la clave en la caja de <b>Gemini Vision</b> y pulsa <b>«Guardar API Key en este teléfono»</b>.
+          </li>
+        </ol>
+
+        <p class="text-[11px] text-slate-500">
+          La clave es gratuita para uso personal y se guarda únicamente en este dispositivo.
+        </p>
+      </div>
+
+      <button onclick="closeApiKeyTutorial()" class="w-full bg-slate-900 active:bg-slate-800 text-white py-2.5 rounded-xl text-sm font-semibold flex-shrink-0">
+        Entendido
+      </button>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_FB_URL = "https://la-compra-5d4bb-default-rtdb.firebaseio.com";
     let fbUrl = localStorage.getItem("lc_fb_url") || DEFAULT_FB_URL;
@@ -399,7 +448,7 @@
       if (!el) return;
       const node = getListNode();
       if (node) {
-        el.textContent = `✅ Conectado a tu carpeta privada (${node}).`;
+        el.textContent = `✅ Conectado a carpeta: ${node}`;
         el.className = "text-xs text-emerald-600 font-medium";
       } else {
         el.textContent = "⚠️ Escribe un código secreto (letras, números o guiones) para activar tu lista.";
@@ -1268,6 +1317,17 @@ Responde ÚNICAMENTE con un JSON válido (sin texto adicional ni bloques markdow
     }
 
     applyTheme(localStorage.getItem('lc_theme') || 'emerald');
+
+
+    // ==============================
+    // TUTORIAL API KEY (V2.8.5)
+    // ==============================
+    function openApiKeyTutorial() {
+      document.getElementById("apiKeyTutorialModal").classList.remove("hidden");
+    }
+    function closeApiKeyTutorial() {
+      document.getElementById("apiKeyTutorialModal").classList.add("hidden");
+    }
 
   </script>
 </body>
